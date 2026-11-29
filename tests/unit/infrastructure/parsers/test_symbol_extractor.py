@@ -11,6 +11,8 @@ from codebase_assistant.infrastructure.parsers.symbol_extractor import SymbolExt
 from codebase_assistant.infrastructure.parsers.typescript_parser import TypeScriptParser
 
 
+# TODO: improve test file
+
 @pytest.fixture
 def parser() -> TypeScriptParser:
     return TypeScriptParser()
@@ -396,3 +398,74 @@ def test_extract_tree_with_computed_property_name(parser: TypeScriptParser) -> N
 
     assert symbols[0].name == "User"
     assert symbols[0].kind is SymbolKind.CLASS
+
+
+def test_extract_tree_with_enum(parser: TypeScriptParser) -> None:
+    tree = parser.parse(
+        b"""enum Status { Active, Disabled }""",
+        SourceFormat.TS,
+    )
+    symbol_extractor = SymbolExtractor(SymbolIdGenerator())
+    symbols = symbol_extractor.extract(
+        tree,
+        "repository_id",
+        CommitSHA("da39a3ee5e6b4b0d3255bfef95601890afd80709"),
+        Path("src/test/test.ts"),
+    )
+
+    assert not tree.root_node.has_error
+    assert len(symbols) == 1
+
+    assert symbols[0].name == "Status"
+    assert symbols[0].kind is SymbolKind.ENUM
+    assert symbols[0].location == SymbolLocation(0, 0, 0, 32)
+    assert symbols[0].parent_id is None
+
+
+def test_extract_tree_with_enum_const_declaration(parser: TypeScriptParser) -> None:
+    tree = parser.parse(
+        b"""const enum Status { Active, Disabled }""",
+        SourceFormat.TS,
+    )
+    symbol_extractor = SymbolExtractor(SymbolIdGenerator())
+    symbols = symbol_extractor.extract(
+        tree,
+        "repository_id",
+        CommitSHA("da39a3ee5e6b4b0d3255bfef95601890afd80709"),
+        Path("src/test/test.ts"),
+    )
+
+    assert not tree.root_node.has_error
+    assert len(symbols) == 1
+
+    assert symbols[0].name == "Status"
+    assert symbols[0].kind is SymbolKind.ENUM
+    assert symbols[0].location == SymbolLocation(0, 0, 0, 38)
+    assert symbols[0].parent_id is None
+
+
+def test_extract_tree_with_nested_enum(parser: TypeScriptParser) -> None:
+    tree = parser.parse(
+        b"""function register() { enum Status { Active, Disabled } }""",
+        SourceFormat.TS,
+    )
+    symbol_extractor = SymbolExtractor(SymbolIdGenerator())
+    symbols = symbol_extractor.extract(
+        tree,
+        "repository_id",
+        CommitSHA("da39a3ee5e6b4b0d3255bfef95601890afd80709"),
+        Path("src/test/test.ts"),
+    )
+
+    assert not tree.root_node.has_error
+    assert len(symbols) == 2
+
+    assert symbols[0].name == "register"
+    assert symbols[0].kind is SymbolKind.FUNCTION
+    assert symbols[0].location == SymbolLocation(0, 0, 0, 56)
+    assert symbols[0].parent_id is None
+
+    assert symbols[1].name == "Status"
+    assert symbols[1].kind is SymbolKind.ENUM
+    assert symbols[1].location == SymbolLocation(0, 0, 22, 54)
+    assert symbols[1].parent_id == symbols[0].id
