@@ -118,7 +118,7 @@ def test_extract_tree_with_class_declaration(parser: TypeScriptParser) -> None:
         Path("src/test/test.ts"),
     )
 
-    assert len(symbols) == 1
+    assert len(symbols) == 3
     symbol = symbols[0]
 
     assert symbol.name == "User"
@@ -157,15 +157,18 @@ def test_extract_tree_with_nested_method(parser: TypeScriptParser) -> None:
     class_body_node = class_node.child_by_field_name("body")
     method_node = class_body_node.named_children[1]
 
-    assert len(symbols) == 2
-    symbol = symbols[1]
+    assert len(symbols) == 3
 
     assert method_node.parent.type == "class_body"
 
-    assert symbol.name == "greet"
-    assert symbol.kind == SymbolKind.METHOD
-    assert symbol.parent_id == symbols[0].id
-    assert symbol.location == SymbolLocation(4, 7, 12, 13)
+    assert symbols[1].name == "name"
+    assert symbols[1].kind == SymbolKind.PROPERTY
+    assert symbols[1].parent_id == symbols[0].id
+
+    assert symbols[2].name == "greet"
+    assert symbols[2].kind == SymbolKind.METHOD
+    assert symbols[2].parent_id == symbols[0].id
+    assert symbols[2].location == SymbolLocation(4, 7, 12, 13)
 
 
 def test_extract_tree_with_object_literal_method(parser: TypeScriptParser) -> None:
@@ -320,7 +323,9 @@ def test_extract_tree_with_simple_variable_not_initialized(
     assert symbols[0].kind == SymbolKind.VARIABLE
 
 
-def test_extract_tree_with_variable_nested_in_function(parser: TypeScriptParser) -> None:
+def test_extract_tree_with_variable_nested_in_function(
+    parser: TypeScriptParser,
+) -> None:
     tree = parser.parse(
         b"""
         function add() {
@@ -345,3 +350,49 @@ def test_extract_tree_with_variable_nested_in_function(parser: TypeScriptParser)
     assert symbols[1].name == "count"
     assert symbols[1].kind == SymbolKind.VARIABLE
     assert symbols[1].parent_id == symbols[0].id
+
+
+def test_extract_tree_with_property(parser: TypeScriptParser) -> None:
+    tree = parser.parse(
+        b"""class User { name: string; }""",
+        SourceFormat.TS,
+    )
+    symbol_extractor = SymbolExtractor(SymbolIdGenerator())
+    symbols = symbol_extractor.extract(
+        tree,
+        "repository_id",
+        CommitSHA("da39a3ee5e6b4b0d3255bfef95601890afd80709"),
+        Path("src/test/test.ts"),
+    )
+
+    assert not tree.root_node.has_error
+    assert len(symbols) == 2
+
+    assert symbols[0].name == "User"
+    assert symbols[0].kind == SymbolKind.CLASS
+
+    assert symbols[1].name == "name"
+    assert symbols[1].kind == SymbolKind.PROPERTY
+    assert symbols[1].parent_id == symbols[0].id
+
+    assert symbols[1].location == SymbolLocation(0, 0, 13, 25)
+
+
+def test_extract_tree_with_computed_property_name(parser: TypeScriptParser) -> None:
+    tree = parser.parse(
+        b"""class User { [fieldName]: string; }""",
+        SourceFormat.TS,
+    )
+    symbol_extractor = SymbolExtractor(SymbolIdGenerator())
+    symbols = symbol_extractor.extract(
+        tree,
+        "repository_id",
+        CommitSHA("da39a3ee5e6b4b0d3255bfef95601890afd80709"),
+        Path("src/test/test.ts"),
+    )
+
+    assert not tree.root_node.has_error
+    assert len(symbols) == 1
+
+    assert symbols[0].name == "User"
+    assert symbols[0].kind is SymbolKind.CLASS

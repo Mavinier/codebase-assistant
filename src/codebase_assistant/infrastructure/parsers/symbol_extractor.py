@@ -108,6 +108,21 @@ class SymbolExtractor:
                     symbols.append(symbol)
                     current_parent_id = symbol.id
 
+        elif node.type == "public_field_definition":
+            name_node = node.child_by_field_name("name")
+            if name_node is not None and name_node.type == "property_identifier":
+                symbol = self._build_symbol(
+                    node=node,
+                    repository_id=repository_id,
+                    commit_sha=commit_sha,
+                    file_path=file_path,
+                    parent_id=parent_id,
+                    kind=SymbolKind.PROPERTY,
+                )
+                if symbol is not None:
+                    symbols.append(symbol)
+                    current_parent_id = symbol.id
+
         for child in node.named_children:
             self._visit(
                 node=child,
