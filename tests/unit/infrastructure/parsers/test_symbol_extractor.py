@@ -10,8 +10,8 @@ from codebase_assistant.domain.value_objects.symbol_location import SymbolLocati
 from codebase_assistant.infrastructure.parsers.symbol_extractor import SymbolExtractor
 from codebase_assistant.infrastructure.parsers.typescript_parser import TypeScriptParser
 
-
 # TODO: improve test file
+
 
 @pytest.fixture
 def parser() -> TypeScriptParser:
