@@ -87,6 +87,8 @@ def test_extracts_named_export_without_exports(parser: TypeScriptParser) -> None
         b"""export const count = 1;""",
         b"""export type { Value };""",
         b"""export { value as default };""",
+        b"""export { type Value };""",
+        b"""export { value, type Value };""",
     ],
 )
 def test_extracts_unsupportted_exports(

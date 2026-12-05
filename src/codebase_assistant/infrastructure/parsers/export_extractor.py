@@ -43,6 +43,10 @@ class ExportExtractor:
                 if specifier.type != "export_specifier":
                     continue
 
+                for specifier_child in specifier.children:
+                    if specifier_child.type == "type":
+                        return []
+
                 name_node = specifier.child_by_field_name("name")
                 alias_node = specifier.child_by_field_name("alias")
                 local_text_decoded = self._get_text(name_node)
