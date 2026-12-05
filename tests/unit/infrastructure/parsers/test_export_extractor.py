@@ -27,8 +27,8 @@ def test_extracts_named_export_with_alias(parser: TypeScriptParser) -> None:
     exports = export_extractor.extract(tree, Path("src/utils/test.tsx"))
 
     assert not tree.root_node.has_error
-    assert isinstance(exports[0], ExportReference)
     assert len(exports) == 1
+    assert isinstance(exports[0], ExportReference)
     assert exports[0].local_name == "internalName"
     assert exports[0].exported_name == "publicName"
     assert exports[0].location == SymbolLocation(0, 0, 9, 35)
@@ -85,17 +85,19 @@ def test_extracts_named_export_without_exports(parser: TypeScriptParser) -> None
         b"""export * from "./module";""",
         b"""export { value } from "./module";""",
         b"""export const count = 1;""",
+        b"""export type { Value };""",
+        b"""export { value as default };""",
     ],
 )
 def test_extracts_unsupportted_exports(
     parser: TypeScriptParser, source_code: bytes
 ) -> None:
     tree = parser.parse(source_code, SourceFormat.TS)
-    import_extractor = ExportExtractor()
-    imports = import_extractor.extract(tree, Path("src/utils/calculator.ts"))
+    export_extractor = ExportExtractor()
+    exports = export_extractor.extract(tree, Path("src/utils/calculator.ts"))
 
     assert not tree.root_node.has_error
-    assert len(imports) == 0
+    assert len(exports) == 0
 
 
 @pytest.mark.parametrize(
@@ -117,11 +119,11 @@ def test_export_extractor_with_typescript_extension(
 ) -> None:
     tree = parser.parse(source_code, source_format)
 
-    import_extractor = ExportExtractor()
-    imports = import_extractor.extract(tree, file_path)
+    export_extractor = ExportExtractor()
+    exports = export_extractor.extract(tree, file_path)
 
     assert not tree.root_node.has_error
-    assert len(imports) == 1
+    assert len(exports) == 1
 
 
 @pytest.mark.parametrize(
@@ -143,8 +145,8 @@ def test_export_extractor_with_javascript_extension(
 ) -> None:
     tree = js_parser.parse(source_code, source_format)
 
-    import_extractor = ExportExtractor()
-    imports = import_extractor.extract(tree, file_path)
+    export_extractor = ExportExtractor()
+    exports = export_extractor.extract(tree, file_path)
 
     assert not tree.root_node.has_error
-    assert len(imports) == 1
+    assert len(exports) == 1

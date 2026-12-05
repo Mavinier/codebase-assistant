@@ -25,6 +25,11 @@ class ExportExtractor:
         self, node: Node, file_path: Path
     ) -> list[ExportReference] | None:
         exports: list[ExportReference] = []
+
+        for child in node.children:
+            if child.type == "type":
+                return []
+
         for child in node.named_children:
             if child.type != "export_clause":
                 continue
@@ -42,6 +47,9 @@ class ExportExtractor:
                 alias_node = specifier.child_by_field_name("alias")
                 local_text_decoded = self._get_text(name_node)
                 alias_text_decoded = self._get_text(alias_node)
+
+                if alias_text_decoded == "default":
+                    continue
 
                 start_line, start_column = specifier.start_point
                 end_line, end_column = specifier.end_point
