@@ -52,6 +52,6 @@ class ModuleResolver(ModuleResolverProtocol):
                 candidates.add(Path(f"{base_path.as_posix()}{ext}"))
                 candidates.add(base_path / f"index{ext}")
 
-        restult = candidates.intersection(repository_files)
+        result = candidates.intersection(repository_files)
 
-        return next(iter(restult)) if len(restult) == 1 else None
+        return next(iter(result)) if len(result) == 1 else None
