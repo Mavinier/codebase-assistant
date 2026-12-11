@@ -14,6 +14,14 @@ def test_valid_sha256_hash() -> None:
     assert chunk_id.value == VALID_HASH
 
 
+def test_chunk_id_are_equal() -> None:
+    VALID_HASH = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    chunk_id_a = ChunkId(VALID_HASH)
+    chunk_id_b = ChunkId(VALID_HASH)
+    assert chunk_id_a == chunk_id_b
+    assert hash(chunk_id_a) == hash(chunk_id_b)
+
+
 @pytest.mark.parametrize(
     "value",
     [
@@ -30,8 +38,11 @@ def test_rejects_invalid_hash_type(value: object) -> None:
     "value",
     [
         "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855eee",
+        "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"
         "e3b0c44298fc1c149afbf4c8996fb92427ae",
-        "e3b0c44298fc1c149afbf4c89ASDfb92427DS",
+        "11F937858AE37BF488E6098E21E489D7BCDF66AA4B422A38D73DD14EAA61564B",
+        "",
+        " "
     ],
 )
 def test_rejects_invalid_hash_value(value: object) -> None:
@@ -42,7 +53,7 @@ def test_rejects_invalid_hash_value(value: object) -> None:
         (ChunkId(value))
 
 
-def test_symbol_id_is_immutable() -> None:
+def test_chunk_id_is_immutable() -> None:
     VALID_HASH = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     chunk_id = ChunkId(VALID_HASH)
 
