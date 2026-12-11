@@ -1,3 +1,6 @@
+# pyright: reportArgumentType=false
+# pyright: reportAttributeAccessIssue=false
+
 from dataclasses import FrozenInstanceError
 
 import pytest
