@@ -1,7 +1,8 @@
-.PHONY: test lint format format-check quality
+.PHONY: test lint format format-check quality fix test-integration
+COMPOSE_TEST = docker compose -f compose.test.yaml
 
 test:
-	uv run pytest
+	uv run pytest tests/unit
 
 lint:
 	uv run ruff check .
@@ -19,3 +20,6 @@ format-check:
 quality: lint format-check test
 
 tidy: format fix quality
+
+test-integration:
+	test -f .env.test && $(COMPOSE_TEST) up -d --wait && uv run --env-file .env.test pytest tests/integration; status=$$?; $(COMPOSE_TEST) down -v; exit $$status
