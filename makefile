@@ -22,4 +22,17 @@ quality: lint format-check test
 tidy: format fix quality
 
 test-integration:
-	test -f .env.test && $(COMPOSE_TEST) up -d --wait && uv run --env-file .env.test pytest tests/integration; status=$$?; $(COMPOSE_TEST) down -v; exit $$status
+	test -f .env.test \
+		&& $(COMPOSE_TEST) up -d --wait \
+		&& uv run --env-file .env.test alembic -x target=test upgrade head \
+		&& uv run --env-file .env.test pytest tests/integration; \
+		status=$$?; \
+		$(COMPOSE_TEST) down -v; \
+		exit $$status
+
+test-integration-local:
+	test -f .env.test \
+		&& uv run --env-file .env.test alembic -x target=test upgrade head \
+		&& uv run --env-file .env.test pytest tests/integration; \
+		status=$$?; \
+		exit $$status
